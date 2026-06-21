@@ -11,6 +11,7 @@
 #include <QSet>
 #include <QPointer>
 #include <QVariant>
+#include <QHostAddress>
 #include <QWebSocket>
 #include <QWebSocketServer>
 #include <QWidget>
@@ -38,8 +39,10 @@ public:
   explicit Server(QObject* parent = nullptr);
   ~Server() override;
 
-  // Start the WebSocket server on the specified port
-  bool start(quint16 port = 9000);
+  // Start the WebSocket server on the specified port, bound to `address`.
+  // Defaults to QHostAddress::Any (all interfaces); pass QHostAddress::LocalHost
+  // to listen on loopback only (recommended when embedding in an app).
+  bool start(quint16 port = 9000, const QHostAddress& address = QHostAddress::Any);
 
   // Stop the server
   void stop();

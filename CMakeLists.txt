@@ -5,11 +5,15 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Default to Debug build if not specified
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  message(STATUS "Setting build type to 'Debug' as none was specified.")
-  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Choose the type of build." FORCE)
-  set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+# Default to Debug build if not specified — but only when built standalone.
+# As an add_subdirectory'd dependency this must not FORCE the parent project's
+# CMAKE_BUILD_TYPE cache entry to Debug.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    message(STATUS "Setting build type to 'Debug' as none was specified.")
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Choose the type of build." FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+  endif()
 endif()
 
 # Export compile commands for tooling
@@ -124,20 +128,24 @@ if(WIDGETEER_BUILD_TESTS)
   add_subdirectory(tests/cpp)
 endif()
 
-# Install targets
-install(TARGETS widgeteer
-  EXPORT widgeteer-targets
-  LIBRARY DESTINATION lib
-  ARCHIVE DESTINATION lib
-  RUNTIME DESTINATION bin
-)
+# Install targets. Off-switchable so a consuming project that vendors widgeteer
+# via add_subdirectory doesn't inherit its install rules (lib/headers/cmake).
+option(WIDGETEER_INSTALL "Generate install rules for widgeteer" ON)
+if(WIDGETEER_INSTALL)
+  install(TARGETS widgeteer
+    EXPORT widgeteer-targets
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+    RUNTIME DESTINATION bin
+  )
 
-install(DIRECTORY include/widgeteer
-  DESTINATION include
-)
+  install(DIRECTORY include/widgeteer
+    DESTINATION include
+  )
 
-install(EXPORT widgeteer-targets
-  FILE widgeteer-config.cmake
-  NAMESPACE widgeteer::
-  DESTINATION lib/cmake/widgeteer
-)
+  install(EXPORT widgeteer-targets
+    FILE widgeteer-config.cmake
+    NAMESPACE widgeteer::
+    DESTINATION lib/cmake/widgeteer
+  )
+endif()

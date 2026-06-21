@@ -65,14 +65,14 @@ Server::~Server() {
   stop();
 }
 
-bool Server::start(quint16 port) {
+bool Server::start(quint16 port, const QHostAddress& address) {
   if (running_) {
     return true;
   }
 
   port_ = port;
 
-  if (!wsServer_->listen(QHostAddress::Any, port_)) {
+  if (!wsServer_->listen(address, port_)) {
     emit serverError(QStringLiteral("Failed to start server on port %1: %2")
                          .arg(port_)
                          .arg(wsServer_->errorString()));

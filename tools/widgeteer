@@ -226,7 +226,10 @@ async def run_command(args) -> int:
             resp = await client.screenshot(target=args.target, format=args.format)
             if resp.success and args.output:
                 import base64
-                image_data = base64.b64decode(resp.data.get("image", ""))
+                # The server returns the PNG bytes under "screenshot" (see
+                # CommandExecutor::cmdScreenshot); "image" was a wrong key that
+                # silently produced empty files.
+                image_data = base64.b64decode(resp.data.get("screenshot", ""))
                 with open(args.output, "wb") as f:
                     f.write(image_data)
                 print(f"Screenshot saved to {args.output}")
